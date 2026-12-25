@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snabbit Reliability Engine concept</title>
+<style>
+:root{--pink:#D10871;--blush:#FFEEF6;--ink:#2B1230;--mute:#6D5E72;--paper:#F4F1F6;--line:#E4DEE9;--ok:#0F6E49;--okbg:#E4F3EC;--warn:#8A4B00;--warnbg:#FFF0D9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:14.5px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:12.5px;text-align:center;padding:10px;color:var(--mute)}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding-bottom:24px}
+.phone{width:390px;max-width:100%;height:812px;background:#fff;border-radius:34px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.top{padding:14px 20px 10px;border-bottom:1px solid var(--line)}
+.top .r{display:flex;justify-content:space-between;align-items:center;font-size:13px;min-height:22px}
+.back{background:none;border:0;font-weight:700}
+.tag{font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:var(--ink);color:#fff}
+.steps{display:flex;gap:4px;margin-top:10px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--pink)}
+main{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+main>*{flex-shrink:0}
+footer{padding:10px 20px 18px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}footer:empty{display:none}
+h1{font-size:22px;line-height:1.2}h2{font-size:15px;margin-top:4px}.s{color:var(--mute);font-size:13px}
+.btn{border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:700;padding:13px;width:100%;display:flex;justify-content:center;gap:12px}
+.btn.q{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.btn:disabled{opacity:.4;cursor:default}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:13px;background:#fff;text-align:left;width:100%}
+.card.on{border-color:var(--pink);background:var(--blush)}
+.flex{display:flex;gap:12px;align-items:center}.line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0}
+.sep{border-top:1px solid var(--line)}
+.big{border-radius:20px;padding:16px;text-align:left;border:0;width:100%;background:var(--ink);color:#fff}.big.l{background:var(--blush);color:var(--ink)}
+.big b{font-size:19px;display:block}.big span{font-size:13px;opacity:.85}
+.face{width:48px;height:58px;border-radius:26px 26px 8px 8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700;flex:none}
+.ok{color:var(--ok);font-weight:700;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1.5px solid var(--line);background:#fff;border-radius:30px;padding:7px 13px;font-size:13px}.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tiles button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px}.tiles button.on{border-color:var(--pink);background:var(--blush)}.tiles b{display:block}
+.pri{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 0;width:78px;font-size:12.5px;flex:none}
+.pri.High,.pri.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pri.Medium{border-color:var(--ink)}.pri.Low{border-style:dashed}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%}
+.warn,.good{border-radius:12px;padding:12px;font-size:13px}.warn{background:var(--warnbg);color:var(--warn)}.good{background:var(--okbg);color:var(--ok)}
+textarea{border:1.5px solid var(--line);border-radius:12px;padding:10px;min-height:60px;width:100%}
+.code{font-size:46px;font-weight:800;letter-spacing:.22em;text-align:center;background:var(--paper);border-radius:18px;padding:14px 0}
+.map{width:100%;border-radius:16px;background:var(--paper)}
+.tl{display:flex;gap:10px;font-size:13.5px}.tl i{width:12px;height:12px;border-radius:50%;background:var(--line);margin-top:4px;flex:none}.tl.on i{background:var(--pink)}
+.link{background:none;border:0;text-decoration:underline;color:var(--mute);font-size:12.5px;align-self:flex-start}
+.stars{display:flex;gap:6px}.stars button{font-size:28px;background:none;border:0;color:var(--line)}.stars button.on{color:var(--pink)}
+aside{width:360px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+aside h3{font-size:16px;margin-bottom:8px}aside table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+aside td,aside th{text-align:left;padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}aside tr.now{background:var(--blush)}
+.ev{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;background:var(--paper)}.ev.cur{background:var(--blush);border:1.5px solid var(--pink)}
+@media(max-width:480px){.phone{border-radius:0;border:0;height:calc(100vh - 56px);min-height:620px}aside{border-radius:0}}
+.steps{gap:8px}.steps span{flex:1;border-top:4px solid var(--line);padding-top:5px;font-size:12px;font-weight:700;color:var(--mute)}.steps span.on{border-color:var(--pink);color:var(--ink)}
+.sec{background:var(--paper);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}.sec h2{margin:0}.sec .chips button:not(.on){background:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--line)}.tabs button{background:none;border:0;padding:8px;font-weight:700;color:var(--mute)}.tabs button.on{color:var(--ink);box-shadow:0 2px 0 var(--pink)}
+.task{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff}.task.on{border-color:var(--pink);background:var(--blush)}
+
+/* square box system */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+.phone{height:min(812px,calc(100vh - 64px));min-height:620px;border:1px solid var(--ink)}
+main{gap:14px}
+.chips{display:grid;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));gap:8px}
+.chips button{min-height:44px;padding:8px 6px;line-height:1.25}
+.chips.c1 button{text-align:left;padding:8px 12px}
+.c1{--c:1}.c3{--c:3}.c4{--c:4}.c5{--c:5}
+.sec{background:none;padding:0;gap:0;border-top:2px solid var(--ink)}
+.sec>h2{padding:12px 0;font-size:17px}
+.group{border:1px solid var(--line);padding:12px;margin-bottom:10px}
+.group h3{font-size:13px;margin-bottom:8px}
+.big{padding:16px}.big.l{border:1px solid var(--pink)}
+.card,.task,.tiles button,.btn.q,textarea,.chips button{border-width:1px}
+.btn{padding:14px}
+.face{height:48px}
+.tag{padding:3px 8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.steps span{font-size:11.5px;text-align:left}
+aside{border-color:var(--line)}
+.ev{border:1px solid var(--line);background:#fff;padding:12px}
+.ev b{display:block;margin-bottom:2px}
+@media(max-width:480px){.phone{height:calc(100vh - 56px);border:0}}
+
+/* softer corners, fewer boxes */
+.phone{border-radius:24px;border-color:var(--line)}
+.card,.tiles button,.btn,textarea,.chips button,.big,.warn,.good,.ev,.code,aside{border-radius:10px}
+.tag{border-radius:6px}.meter,.meter i,.steps span{border-radius:4px}
+.sec{border-top:1px solid var(--line)}
+.group{border:0;padding:0;margin-bottom:18px}
+.task{border:0;border-bottom:1px solid var(--line);background:none;padding:12px 2px;margin-top:-14px}
+.task:first-of-type{margin-top:0}
+.task.on{background:none;border-color:var(--line)}.task>b{color:var(--mute);font-size:13px}.task.on>b{color:var(--pink)}
+.ev{border:0;background:var(--paper)}.ev.cur{border:0;background:var(--blush)}
+.task,.sec{border-radius:0}
+@media(max-width:480px){.phone{border-radius:0}}
+.mp{background:none;border:1px solid var(--pink);border-radius:8px;color:var(--pink);font-weight:700;font-size:12.5px;padding:6px 10px}
+.plus{background:none;border:0;color:var(--pink);font-weight:700;font-size:13px;min-height:40px;align-self:flex-start;display:block;text-align:left}
+.addrow{display:flex;gap:8px;margin-top:8px}.addrow input{flex:1;min-width:0;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px}.addrow button{border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;padding:0 16px}
+.group .chips{margin-bottom:2px}
+.list{list-style:none;border-top:1px solid var(--line)}
+.list button{display:grid;grid-template-columns:26px 1fr 20px;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);min-height:46px;padding:8px 6px}
+.list button.on{background:var(--blush);font-weight:700}.list .n{color:var(--mute)}.list .tick{color:var(--pink);font-weight:700}
+.homes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.homes button{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--mute);font-size:13px}.homes svg{width:58px;height:44px;display:block;margin:0 auto 6px}
+.homes button.on{border-color:var(--pink);background:var(--blush);color:var(--pink);font-weight:700}
+.about{border:1.5px solid var(--line);border-radius:16px;padding:8px 14px 14px}
+.about .row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px}
+.stp,.yn{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:3px}
+.stp button{background:none;border:0;width:34px;height:34px;font-size:20px}.stp b{width:24px;text-align:center;color:var(--pink)}
+.about .chips button.on{background:var(--blush);color:var(--pink);border-color:var(--pink);font-weight:700}
+.yn button{background:none;border:1.5px solid transparent;border-radius:9px;padding:5px 12px;color:var(--mute)}.yn button.on{border-color:var(--pink);background:var(--blush);color:var(--pink);font-weight:700}
+.col{max-width:100%}.who{font-weight:700;font-size:13px;padding:0 4px 8px}
+.wrap{padding:0 0 24px}
+#side{background:#fff}
+.notif{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;animation:drop .35s ease-out}.notif b{display:block}.notif span{font-size:13px}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.notif{animation:none}}
+.idle{color:var(--mute);text-align:center;margin-top:200px}
+.job{list-style-position:inside;border-top:1px solid var(--line)}.job li{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line)}
+.stars span{font-size:28px;color:var(--line)}.stars span.on{color:var(--pink)}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="note">Independent concept, not affiliated with Snabbit. All people, prices and times are sample data. No real payment is taken.</div>
+<div class="wrap">
+<div class="col"><div class="who">Your phone</div><div class="phone" id="cust"><div class="top" id="top"></div><main id="m" aria-live="polite"></main><footer id="f"></footer></div>
+</div><div class="col"><div class="who">Helper's phone</div><div class="phone" id="side"></div></div>
+</div>
+<script>
+const PROS={Anita:{r:"4.8 from 212 ratings",x:"Kitchen and utensils, 1 year",eta:12},Pooja:{r:"4.7 from 96 ratings",x:"Kitchen and bathroom, 8 months",eta:16},Meena:{r:"4.6 from 143 ratings",x:"Full home cleaning, 2 years",eta:10}};
+const TASKS=[["Dishwashing",25],["Kitchen cleaning",15],["Mopping",15],["Dusting",15],["Bathroom cleaning",20],["Laundry",25]];
+const SIZE={"1 RK":.65,"1 BHK":.8,"2 BHK":1,"3 BHK":1.25,"4 BHK":1.5,"4+ BHK":1.75};
+const NOTES=["Handle glassware carefully","Don't enter the bedroom","Use my cleaning supplies","Kitchen counter first","Wipe the stove top"];
+const PRICE={45:89,60:99,75:124,90:149,105:174,120:189};
+const FB=["Completed","Incomplete","Quality issue","Instructions not followed"];
+const PAST={Sunita:{r:"4.5 from 58 ratings",x:"Dishes and laundry, 6 months",eta:18},Kavita:{r:"4.9 from 71 ratings",x:"Full home cleaning, 3 years",eta:22}};
+const PETS=["Small Dog","Big Dog","Cat"],WHO={fav:"My favourite",fast:"Fastest",rated:"Highest rated"};
+const choose=(w,fav)=>w==="fav"?fav:w==="fast"?Object.keys(PROS).sort((a,b)=>PROS[a].eta-PROS[b].eta)[0]:w==="rated"?Object.keys(PROS).sort((a,b)=>parseFloat(PROS[b].r)-parseFloat(PROS[a].r))[0]:null;
+let P={home:"2 BHK",occ:2,bath:2,balc:1,pet:"None",fav:"Anita",tasks:[0,2,3],notes:[1],text:""},D,s;
+const copy=o=>JSON.parse(JSON.stringify(o));
+const fresh=mode=>Object.assign(copy(P),{mode:mode||null,v:"home",hist:[],mins:60,day:"Tomorrow",time:"9:00 AM",pro:null,add:null,by:null,seen:[],no:[],late:false,tasks:[],notes:[],text:"",used:false,edit:false,tab:"t",fb:{},stars:0,other:"",result:""});
+const inst=()=>s.mode==="now";
+const T=(i,o=s)=>{let m=TASKS[i][1];if([2,3,4].includes(i))m*=SIZE[o.home]||1;if([0,5].includes(i))m*=1+.15*(o.occ-2);if(o.pet!=="None"&&[2,3].includes(i))m+=5;if(i===4)m*=o.bath/2;if(i===2)m+=5*Math.max(0,o.balc-1);return Math.max(5,Math.round(m/5)*5)};
+const need=()=>s.tasks.reduce((a,i)=>a+T(i),0);
+const total=()=>PRICE[s.mins]+38;
+const when=()=>inst()?"Now":s.day+", "+s.time;
+const B=(a,l,q,d)=>`<button class="btn ${q?"q":""}" data-a="${a}" ${d?"disabled":""}>${l}</button>`;
+const K=(k,v)=>`<div class="line"><span class="s">${k}</span><b style="text-align:right">${v}</b></div>`;
+const esc=t=>t.replace(/</g,"&lt;");
+const go=v=>{s.hist.push(s.v);s.v=v};
+const chips=(a,list,on,c=2)=>`<div class="chips c${c}">${list.map(([v,l])=>`<button class="${on(v)?"on":""}" aria-pressed="${on(v)}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
+const addRow=(k,ph)=>s.add===k?`<div class="addrow"><input id="new" data-k="${k}" maxlength="30" placeholder="${ph}" aria-label="${ph}"><button data-a="addok" data-v="${k}">Add</button></div>`:"";
+const plus=(k,label)=>`<button class="plus" data-a="plus" data-v="${k}">+ ${label}</button>`;
+const more=(k,label,ph)=>s.add===k?addRow(k,ph):plus(k,label);
+const list=(a,items,on)=>`<ol class="list">${items.map(([v,l],k)=>`<li><button class="${on(v)?"on":""}" aria-pressed="${on(v)}" data-a="${a}" data-v="${v}"><span class="n">${k+1}</span><span>${l}</span><span class="tick">${on(v)?"✓":""}</span></button></li>`).join("")}</ol>`;
+const house=i=>{const b=(x,y,w,h)=>`<path d="M${x} ${y}h${w}v${h}H${x}z" fill="#F8C9DC"/><path d="M${x-2} ${y}l${w/2+2}-8 ${w/2+2} 8z" fill="#D10871"/><path d="M${x+w/2-2} ${y+h-7}h4v7h-4z" fill="#D10871"/>`;
+return `<svg viewBox="0 0 48 36" aria-hidden="true">${[b(17,20,14,13),b(10,20,15,13)+b(28,24,11,9),b(10,14,16,19)+b(28,23,11,10),b(14,13,18,20)+b(34,23,9,10)+b(5,25,8,8),b(8,13,17,20)+b(27,19,15,14),b(5,15,13,18)+b(18,11,15,22)+b(34,21,10,12)][i]}</svg>`};
+const step=(k,label)=>`<div class="row"><span>${label}</span><span class="stp"><button data-a="dec" data-v="${k}" aria-label="Fewer ${label.toLowerCase()}">−</button><b>${D[k]}</b><button data-a="inc" data-v="${k}" aria-label="More ${label.toLowerCase()}">+</button></span></div>`;
+const homeDetails=()=>`<div class="group"><h3>Select home size</h3><div class="homes">${Object.keys(SIZE).map((h,i)=>`<button class="${D.home===h?"on":""}" aria-pressed="${D.home===h}" data-a="dhome" data-v="${h}">${house(i)}<span>${h}</span></button>`).join("")}</div></div>
+<div class="group"><h3>More about your home</h3><div class="about">${step("occ","Residents")}${step("bath","Bathrooms")}${step("balc","Balconies")}
+<div class="row"><span>Do you have any pets?</span><span class="yn">${[["No",D.pet==="None"],["Yes",D.pet!=="None"]].map(([t,on])=>`<button class="${on?"on":""}" aria-pressed="${on}" data-a="haspet" data-v="${t}">${t}</button>`).join("")}</span></div>
+${D.pet==="None"?"":`<p class="s">Select your pet</p>${chips("dpet",PETS.map(p=>[p,esc(p)]),v=>D.pet===v,3)}${more("pet","Add pet","Type of pet")}`}</div></div>`;
+const favAdd=()=>{const left=Object.keys(PAST).filter(n=>!PROS[n]);return !left.length?"":s.add==="fav"?`<p class="s">From your past bookings</p>${chips("addpro",left.map(n=>[n,n]),()=>false)}`:plus("fav","Add helper")};
+const nm=n=>n===P.fav?n:"your helper",Nm=n=>n===P.fav?n:"Your helper";
+const person=(n,pick,_)=>{const show=n===P.fav,p=PROS[n],tag=pick?"button":"div";return `<${tag} class="card ${s.pro===n?"on":""}" ${pick?`data-a="pick" data-v="${n}"`:""}><div class="flex"><span class="face">${show?n[0]:"?"}</span><span><b>${show?n:"Helper"}</b>${P.fav===n?" · Favourite":""}<br><span class="ok">✓ ID checked by Snabbit</span><br><span class="s">${p.r}. ${p.x}.${inst()?" About "+p.eta+" min away.":""}</span></span></div></${tag}>`};
+const map=()=>`<svg class="map" viewBox="0 0 350 130" role="img" aria-label="Illustrative route to your home"><g stroke="#E4DEE9" stroke-width="8"><path d="M0 40H350M0 96H350M80 0V130M230 0V130"/></g><path d="M36 96H80V40H230H306" fill="none" stroke="#D10871" stroke-width="4" stroke-dasharray="7 6"/><circle cx="36" cy="96" r="12" fill="#2B1230"/><text x="36" y="101" fill="#fff" font-size="12" text-anchor="middle">${s.pro===P.fav?s.pro[0]:"H"}</text><path d="M306 22l18 15v18h-36V37z" fill="#D10871"/></svg>`;
+const other=()=>Object.keys(PROS).find(n=>n!==s.pro&&!s.no.includes(n));
+const swapPro=()=>{const n=other();s.no.push(s.pro);s.pro=n;s.late=false};
+const dirty=()=>JSON.stringify(D)!==JSON.stringify(P);
+const V={
+home:()=>({b:`<div><span class="s">Home</span><h2 style="margin:0">B-402, Sector 54, Gurugram</h2></div>
+<button class="big" data-a="mode" data-v="now"><b>Book now</b><span>Someone at your door in about 10–20 minutes</span></button>
+<button class="big l" data-a="mode" data-v="later"><b>Schedule</b><span>Pick a day and time</span></button>
+`}),
+prefs:()=>({t:"",b:`<h1>My preferences</h1>
+${[["Favourite helper",list("dfav",[...Object.keys(PROS).map(n=>[n,n]),["","None"]],v=>(D.fav||"")===v)+favAdd()],
+["Usual tasks",list("dtask",TASKS.map((t,i)=>[i,esc(t[0])]),v=>D.tasks.includes(v))+more("task","Add task","Task name")],
+["Instructions",list("dnote",NOTES.map((t,i)=>[i,esc(t)]),v=>D.notes.includes(v))+more("note","Add instruction","Your instruction")]].map(([h,c])=>`<div class="group"><h3>${h}</h3>${c}</div>`).join("")}${homeDetails()}`,
+f:B("saveprefs",dirty()?"Save preferences":"Preferences saved ✓",0,!dirty())}),
+when:()=>({t:"",b:`<h1>${inst()?"Select duration":"Schedule your visit"}</h1>
+${inst()?`<div class="good">Starting now</div>`:`${chips("day",["Today","Tomorrow","Sunday"].map(d=>[d,d]),v=>s.day===v,3)}${chips("time",["9:00 AM","11:30 AM","6:00 PM"].map(d=>[d,d]),v=>s.time===v,3)}<h2>Duration</h2>`}
+<div class="tiles">${[45,60,90].map(m=>`<button class="${s.mins===m?"on":""}" data-a="mins" data-v="${m}"><b>${m} min</b><span class="s">₹${PRICE[m]}</span></button>`).join("")}</div>`,f:B("what","Continue to tasks")}),
+what:()=>{const n=need(),over=n>s.mins;return{t:"",b:`<h1>Any priority tasks?</h1><p class="s">Optional. What you add, the helper does first. You can still ask for other work.</p><button class="btn q" data-a="useprefs" ${s.used?"disabled":""}>${s.used?"Saved preferences added ✓":"Use my saved preferences"}</button>
+<div class="meter"><i style="width:${Math.min(100,n/s.mins*100)}%;background:var(${over?"--warn":"--ok"})"></i></div><p class="s">About ${n} of ${s.mins} minutes. Estimated for your ${s.home}, ${s.occ} resident${s.occ>1?"s":""}, ${s.pet==="None"?"no pets":"with a pet"} (change in My preferences)</p>
+${TASKS.map(([name],i)=>{const on=s.tasks.includes(i);return `<button class="task ${on?"on":""}" data-a="task" data-v="${i}" aria-pressed="${on}"><span><b>${esc(name)}</b><br><span class="s">${T(i)} min</span></span><b>${on?"✓ Added":"+ Add"}</b></button>`}).join("")}
+${more("task","Add task","Task name")}
+<h2>Instructions</h2>${chips("note",NOTES.map((t,i)=>[i,esc(t)]),v=>s.notes.includes(v),1)}${more("note","Add instruction","Your instruction")}
+<textarea id="text" aria-label="Other instructions" placeholder="Anything else? Leave out door codes and valuables.">${esc(s.text)}</textarea>
+${over?`<div class="warn">That's ${n-s.mins} minutes more than you booked. ${s.mins<120?"Add time or remove a task.":"Remove a task."}${s.mins<120?`<div class="chips" style="margin-top:8px"><button data-a="extend">Add 30 min (₹${PRICE[s.mins+30]-PRICE[s.mins]})</button></div>`:""}</div>`:""}`,
+f:B("whonext",s.edit?"Send updated list":"Choose helper",0,over)}},
+who:()=>({t:"",b:`<h1>Who should we send?</h1><p class="s">We’ll do our best to send your choice.</p>${list("by",Object.entries(WHO).filter(([k])=>k!=="fav"||P.fav).map(([k,l])=>{const n=choose(k,P.fav);return[k,`${l}<span class="s" style="display:block">${k==="fav"?n+(inst()?", about "+PROS[n].eta+" min away":""):k==="rated"?parseFloat(PROS[n].r)+" ★ rating":inst()?"About "+PROS[n].eta+" min away":"Earliest available"}</span>`]}),v=>s.by===v)}`,f:B("review",s.pro?(s.pro===P.fav?"Continue with "+s.pro:"Continue"):"Choose an option",0,!s.pro)}),
+review:()=>({t:"",b:`<h1>Review booking</h1><div class="card">${K("Date and time",when()+", "+s.mins+" min")}${K("Priority tasks",s.tasks.map(i=>esc(TASKS[i][0])).join(", ")||"None added")}${K("Helper",(s.pro===P.fav?s.pro:"Matched for you")+(s.by&&s.by!=="ask"?" ("+WHO[s.by].toLowerCase()+")":""))}<button class="link" data-a="change">Change helper</button></div>
+<p class="s">Your booking is confirmed once the helper accepts these tasks.</p><div class="card">${K("Service","₹"+PRICE[s.mins])}${K("Mobility and platform fee","₹30")}${K("Tax (sample)","₹8")}<div class="sep">${K("Total","₹"+total())}</div></div>
+`,f:B("pay","Send request (₹"+total()+", demo)")}),
+procheck:()=>({t:"Request sent",b:`<h1>Waiting for ${nm(s.pro)} to accept</h1><p class="s">You'll see the answer here.</p>${person(s.pro)}<button class="link" data-a="peek">Show helper's phone</button>`}),
+rejected:()=>!other()?{t:"Not confirmed",b:`<h1>Nobody else is free right now</h1>`,f:B("restart","Back to home")}:({t:"Not confirmed",b:`<h1>${s.pro===P.fav?s.pro:"The helper"} can't take this booking</h1><p class="s">Here is another helper.</p>${person(other())}`,f:B("swap","Send request to "+(other()===P.fav?other():"another helper"))+B("editlist","Change my tasks",1)}),
+assigned:()=>({t:"Booking SNB1024",b:`<span class="ok">✓ ${Nm(s.pro)} accepted</span><h1>${inst()?Nm(s.pro)+" is on the way":"Confirmed for "+when()}</h1>${inst()?map()+`<div class="good">Arriving in about ${s.late?45:PROS[s.pro].eta} minutes</div>`:`<div class="good">We'll remind you the evening before and 1 hour before.</div>`}${person(s.pro,0,true).replace("About "+PROS[s.pro].eta+" min","About "+(s.late?45:PROS[s.pro].eta)+" min")}
+<div class="card"><b>Priority tasks</b>${s.tasks.length?"":`<p class="s">None added. Tell the helper what you need on arrival.</p>`}${s.tasks.map(i=>K(TASKS[i][0],T(i)+" min")).join("")}</div><p class="s">Priority tasks can’t be changed after booking.</p><button class="link" data-a="cust">Cancel my booking</button>`}),
+gone:()=>!other()?{t:"Change to your booking",b:`<h1>Nobody else is free right now</h1><p class="s">You can wait, or cancel the booking.</p>`,f:B("wait",inst()?"Wait: 45 min":"Move to another time")+B("cust","Cancel booking",1)}:({t:"Change to your booking",b:`<h1>${Nm(s.pro)} can't make it</h1><p class="s">Nothing changes until you choose.</p>${person(other())}${K("Price","Unchanged")}${K("Priority tasks","Sent to the helper")}`,f:B("swap","Ask "+(other()===P.fav?other():"another helper"))+B("wait",inst()?"Wait for "+nm(s.pro)+": 45 min":"Move "+nm(s.pro)+" to another time",1)}),
+progress:()=>({t:"In progress",b:`<h1>${Nm(s.pro)} has started</h1><div class="good">${s.mins} minutes booked.</div><div class="card"><b>Priority tasks</b>${s.tasks.map(i=>K(TASKS[i][0],T(i)+" min")).join("")}</div>`}),
+done:()=>({t:"Job finished",b:`<h1>How was ${nm(s.pro)}?</h1><div class="stars">${[1,2,3,4,5].map(i=>`<button class="${s.stars>=i?"on":""}" data-a="star" data-v="${i}" aria-label="${i} stars">★</button>`).join("")}</div>
+${s.tasks.length?`<h2>Your priority tasks</h2>${s.tasks.map(i=>`<div><b>${esc(TASKS[i][0])}</b><div style="margin-top:8px">${chips("fb",FB.map((x,k)=>[i+"-"+k,x]),v=>s.fb[i]===FB[v.split("-")[1]])}</div></div>`).join("")}`:""}
+<h2>Tell us more</h2><textarea id="other" aria-label="Tell us more" placeholder="Behaviour, punctuality, other work done (optional)">${esc(s.other)}</textarea><button class="link" data-a="issue">Report a safety or service issue</button>`,
+f:B("finish",s.stars?"Submit review":"Add a rating to submit",0,!s.stars)}),
+issue:()=>({t:"Report an issue",b:`<h1>What happened?</h1>${["Safety or missing belongings","Task refused after arrival","Poor or incomplete work","Instructions not followed"].map(x=>`<button class="card" data-a="send"><b>${x}</b></button>`).join("")}<p class="s">Safety reports go to a person first. In an emergency call 112.</p>`,f:B("end","Back to review",1)}),
+end:()=>({t:"",b:`<h1>${s.result}</h1>`,f:B("restart","Back to home")})
+};
+const A={
+mode:v=>{D=copy(P);s=fresh(v);s.hist=["home"];s.v="when"},
+prefs:()=>{D=copy(P);s=fresh();s.hist=["home"];s.v="prefs"},dfav:v=>D.fav=v||null,dtask:v=>tog(D.tasks,+v),dnote:v=>tog(D.notes,+v),dhome:v=>D.home=v,docc:v=>D.occ=+v,dpet:v=>D.pet=v,haspet:v=>{D.pet=v==="No"?"None":D.pet==="None"?"Small Dog":D.pet},
+inc:k=>D[k]=Math.min(15,D[k]+1),dec:k=>D[k]=Math.max(k==="occ"?1:0,D[k]-1),
+plus:k=>s.add=k,addpro:n=>{PROS[n]=PAST[n];D.fav=n;s.add=null},
+by:v=>{s.by=v;const n=choose(v,P.fav);if(n)s.pro=n},
+addok:k=>{const t=(document.getElementById("new").value||"").trim().replace(/[<>"&]/g,"");if(!t)return;const inPrefs=s.v==="prefs",o=inPrefs?D:s;
+if(k==="task"){TASKS.push([t,15]);o.tasks.push(TASKS.length-1)}
+if(k==="note"){NOTES.push(t);o.notes.push(NOTES.length-1)}
+if(k==="pet"){if(!PETS.includes(t))PETS.push(t);o.pet=t}
+s.add=null},
+saveprefs:()=>{P=copy(D);s=fresh();s.hist=["home"];s.v="prefs"},
+day:v=>s.day=v,time:v=>s.time=v,mins:v=>s.mins=+v,extend:()=>s.mins=Math.min(120,s.mins+30),
+what:()=>go("what"),useprefs:()=>{s.tasks=[...new Set([...s.tasks,...P.tasks])].sort();s.notes=[...new Set([...s.notes,...P.notes])].sort();s.text=s.text||P.text;s.used=true},task:v=>tog(s.tasks,+v),note:v=>tog(s.notes,+v),
+whonext:()=>{if(s.edit){s.edit=false;if(s.hist[0]==="rejected")swapPro();s.v="procheck"}else go("who")},
+pick:v=>{s.pro=v;s.by=v===P.fav?"fav":null},review:()=>go("review"),change:()=>go("who"),
+pay:()=>{s.hist=[];s.v="procheck"},accept:()=>{s.sent=false;s.seen.push(s.pro);s.v="assigned"},reject:()=>s.v="rejected",
+swap:()=>{swapPro();s.v="procheck"},editlist:()=>{s.edit=true;s.sent=true;s.hist=[s.v];s.v="what"},
+gone:()=>s.v="gone",wait:()=>{if(inst())s.late=true;else s.time=s.time==="6:00 PM"?"11:30 AM":"6:00 PM";s.v="assigned"},
+cust:()=>{s.result=inst()?"Booking cancelled. A charge may apply.":"Booking cancelled.";s.v="end"},
+start:()=>{s.warn=false;s.v="progress"},peek:()=>document.getElementById("side").scrollIntoView({behavior:"smooth"}),nudge:()=>s.warn=true,end:()=>s.v="done",
+tab:v=>s.tab=v,fb:v=>{const[i,k]=v.split("-");s.fb[i]=FB[k]},star:v=>s.stars=+v,
+issue:()=>s.v="issue",send:()=>{s.result="Report sent with your task list";s.v="end"},finish:()=>{s.result="Thanks, review saved";s.v="end"},
+restart:()=>{D=copy(P);s=fresh()},
+back:()=>{s.edit=false;s.v=s.hist.pop()||"home";if(s.v==="home")A.restart()}};
+function tog(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);a.sort()}
+const note=(title,text)=>`<div class="notif" role="status"><b>${title}</b><span>${text}</span></div>`;
+const jobCard=()=>`<h2>${s.tasks.length?"High priority tasks":"No priority tasks"}</h2>${s.tasks.length?`<ol class="job">${s.tasks.map(i=>`<li><span>${esc(TASKS[i][0])}</span><b>${T(i)} min</b></li>`).join("")}</ol>`:""}
+<p class="s foot">These are only the customer's preferences. The customer can ask you to do other work. Do as they instruct.</p>`;
+function helper(){const name=s.pro||"Anita",sent=s.sent;let n="",b="",f="";
+switch(s.v){
+case"procheck":n=note(sent?"Priority tasks changed":"New booking request",when()+", "+s.mins+" min");b=jobCard();f=B("accept","Accept")+B("reject","Reject",1);break;
+case"rejected":b=`<p class="idle">You rejected this request.</p>`;break;
+case"assigned":n=note("Booking confirmed",when());b=jobCard();f=B("start","Start job")+B("gone","I can't make it",1);break;
+case"gone":b=`<p class="idle">You cancelled. The customer is choosing what to do.</p>`;break;
+case"progress":n=s.warn?note("15 minutes left (V2 idea)",s.tasks.length?esc(TASKS[s.tasks[0]][0])+" is still pending.":"Wrap up the current task."):note("Job started",s.mins+" minutes");b=jobCard();f=B("end","Finish job")+(s.warn?"":B("nudge","Demo: 15 minutes left",1));break;
+case"done":case"issue":b=`<p class="idle">Job complete. The customer is reviewing it.</p>`;break;
+case"end":n=/cancel/i.test(s.result)?note("Booking cancelled","The customer cancelled this job."):/Report/.test(s.result)?note("Job closed","Nothing else is needed from you."):note("New feedback","The customer rated you "+s.stars+" out of 5.");if(!/cancel|Report/i.test(s.result))b=`<h2>Your feedback</h2><div class="stars" aria-label="${s.stars} out of 5">${[1,2,3,4,5].map(i=>`<span class="${s.stars>=i?"on":""}">★</span>`).join("")}</div>
+${s.tasks.length?`<ol class="job">${s.tasks.map(i=>`<li><span>${esc(TASKS[i][0])}</span><b>${s.fb[i]||"Not marked"}</b></li>`).join("")}</ol>`:""}<h2>Customer's comment</h2><p>${esc(s.other)||"No comment"}</p>`;break;
+default:b=`<p class="idle">No new requests.</p>`}
+document.getElementById("side").innerHTML=`<div class="top"><div class="r"><b>${s.pro===P.fav?name+" · ":""}Helper app</b></div></div><main>${n}${b}</main><footer>${f}</footer>`}
+let last="";
+function draw(){const m=document.getElementById("m"),y=last===s.v?m.scrollTop:0,o=V[s.v](),i=["when","what","who","review"].indexOf(s.v),flow=i>=0;
+document.getElementById("top").innerHTML=`<div class="r">${flow?`<button class="back" data-a="back">‹ Back</button>`:s.v==="prefs"?`<button class="back" data-a="back">‹ Back</button>`:`<b>${o.t||"Reliability Engine"}</b>`}${s.v==="home"?`<button class="mp" data-a="prefs">My preferences</button>`:""}${s.mode?`<span class="tag">${inst()?"Instant":"Scheduled"}</span>`:""}</div>${flow?`<div class="steps">${[inst()?"Duration":"Date and time","Tasks","Helper"].map((n,k)=>`<span class="${k<=i?"on":""}">${n}</span>`).join("")}</div>`:""}`;
+m.innerHTML=o.b;document.getElementById("f").innerHTML=o.f||"";m.scrollTop=y;last=s.v;helper();const n=document.getElementById("new");if(n)n.focus({preventScroll:false})}
+const phone=document.querySelector(".wrap");
+phone.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v);draw()});
+phone.addEventListener("keydown",e=>{if(e.target.id==="new"&&e.key==="Enter"){A.addok(e.target.dataset.k);draw()}});
+phone.addEventListener("input",e=>{if(e.target.id==="text")s.text=e.target.value;if(e.target.id==="other")s.other=e.target.value});
+D=copy(P);s=fresh();draw();
+</script>
+</body>
+</html>
